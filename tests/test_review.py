@@ -494,3 +494,21 @@ def test_a_missing_sort_is_noticed(shop):
     sql = "SELECT name FROM customers"
     assert "not_sorted" in run_checks(shop, sql, shop.run(sql), "List the names in alphabetical order")
     assert "not_sorted" not in run_checks(shop, sql, shop.run(sql), "List the names of customers with an order")
+
+
+NOT_A_SORT = ["How many items are in each order?", "Which products were ordered by Ada?", "What sort of products do we sell?", "List the products in every order",
+              "Show the total by order", "What do I need in order to ship the items?"]
+
+
+@pytest.mark.parametrize("question", NOT_A_SORT)
+def test_an_order_from_a_shop_is_not_a_sort(shop, question):
+    sql = "SELECT order_id, count(*) FROM items GROUP BY order_id"
+    assert "not_sorted" not in run_checks(shop, sql, shop.run(sql), question)
+
+
+SORTS = ["List the orders in descending order of total", "List the customers sorted by city", "Show the orders from the newest to the oldest", "Show the names and order the results by city"]
+
+
+@pytest.mark.parametrize("question", SORTS)
+def test_a_real_sort_is_still_noticed_in_a_shop(shop, question):
+    assert "not_sorted" in run_checks(shop, "SELECT name FROM customers", shop.run("SELECT name FROM customers"), question)

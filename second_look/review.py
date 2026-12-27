@@ -3,7 +3,7 @@ import math
 import re
 from dataclasses import dataclass, field
 
-from .checks import CHECKS, WANTS_ORDER, run_checks, used_columns, write_like_the_data
+from .checks import CHECKS, run_checks, used_columns, wants_order, write_like_the_data
 from .compare import compare, same_order
 from .database import Result
 from .explain import differences, order_of, say
@@ -376,7 +376,7 @@ def review(question, sql, db, finder, models, memory=None):
         how = "same" if as_percent(result, other, question) else compare(result, other)
         repeats = repeats or how == "repeats"
         why = differences(sql, other_sql, db) if how in ("different", "repeats") else []
-        if how == "same" and WANTS_ORDER.search(question) and not same_order(result, other):
+        if how == "same" and wants_order(question, db) and not same_order(result, other):
             mine, theirs = order_of(sql, db), order_of(other_sql, db)
             if mine and theirs and mine[0] != theirs[0]:
                 how, shuffled, why = "order", True, say("sorts by", {", ".join(mine)}, {", ".join(theirs)})

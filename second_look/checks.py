@@ -593,12 +593,21 @@ def check_one_number(db, tree, result, question):
         return f"The question asks for one number, but the query returns {len(result.rows)} rows."
 
 
-WANTS_ORDER = re.compile(r"\b(in|by) (\w+ )?(\w+ )?order\b|\b(ascending|descending|alphabetical(ly)?|chronological(ly)?|sort(ed)?|order(ed)? by|rank(ed)? (them |the \w+ )?(by|from))\b"
-                         r"|\bfrom (the )?(highest|lowest|most|least|oldest|youngest|newest|earliest|latest|largest|smallest|biggest) to\b", re.I)
+WANTS_ORDER = re.compile(r"\b(ascending|descending|alphabetic(al)?|lexicographic(al)?|chronological|increasing|decreasing|reverse|numerical)(ly)?\b[\w ]{0,20}\border\b"
+                         r"|\b((a|de)scending(ly)?|alphabetically|chronologically|sorted|in order of)\b|\bsort (the|them|it|by|all|results?)\b"
+                         r"|\border (them|the (results?|list|rows|names?)|results?)\b.{0,40}\bby\b|\brank(ed)? (them |the \w+ )?by\b"
+                         r"|\bfrom (the )?(highest|lowest|most|least|oldest|youngest|newest|earliest|latest|largest|smallest|biggest)( \w+)? to\b", re.I)
+
+
+def wants_order(question, db):
+    if WANTS_ORDER.search(question):
+        return True
+    has_orders = any("order" in name.lower() for c in db.columns for name in (c.table, c.name))
+    return not has_orders and bool(re.search(r"\border(ed)? by\b|\b(in the|by) order of\b", question, re.I))
 
 
 def check_not_sorted(db, tree, result, question):
-    if len(result.rows) > 1 and WANTS_ORDER.search(question) and not tree.args.get("order") and len(set(result.rows)) > 1:
+    if len(result.rows) > 1 and wants_order(question, db) and not tree.args.get("order") and len(set(result.rows)) > 1:
         return "The question asks for an order, but the query does not sort the rows."
 
 
