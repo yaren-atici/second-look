@@ -158,3 +158,18 @@ def test_only_old_copies_are_deleted(tmp_path, monkeypatch):
         os.utime(tmp_path / name, (1, 1))
     web.clear_old()
     assert sorted(p.name for p in tmp_path.iterdir()) == ["second-look-new", "something-else"]
+
+
+BIG = [("/check", {}, 413), ("/check", {"X_Second_Look": "wrong"}, 403), ("/open?name=a.exe", {}, 400), ("/nothing", {}, 413)]
+
+
+@pytest.mark.parametrize("path, headers, status", BIG)
+def test_the_answer_arrives_when_the_body_is_not_wanted(site, path, headers, status):
+    for _ in range(5):
+        assert site[1]("POST", path, b"x" * 8_000_000, **headers)[0] == status
+
+
+def test_a_file_can_be_refused_while_busy(site):
+    desk, call, _ = site
+    with desk.lock:
+        assert call("POST", "/open?name=a.csv", b"x" * 8_000_000)[0] == 429

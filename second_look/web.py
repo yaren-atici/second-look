@@ -161,14 +161,33 @@ def make_handler(desk):
             elif self.local():
                 self.answer(404, {"error": "no such page"})
 
+        def read(self, size):
+            part = self.rfile.read(min(size, self.left))
+            self.left -= len(part)
+            return part
+
+        def skip_rest(self):
+            self.left = min(self.left, MAX_FILE)
+            try:
+                self.connection.settimeout(5)
+                while self.left > 0 and self.read(1 << 20):
+                    pass
+            except OSError:
+                self.close_connection = True
+
         def do_POST(self):
-            if not self.allowed():
-                return
-            where = urlsplit(self.path)
             try:
                 size = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 size = -1
+            self.left = max(size, 0)
+            self.work(size)
+            self.skip_rest()
+
+        def work(self, size):
+            if not self.allowed():
+                return
+            where = urlsplit(self.path)
             if size < 0 or size > (MAX_FILE if where.path == "/open" else MAX_TEXT):
                 self.close_connection = True
                 self.answer(413, {"error": "that is too large"})
@@ -183,10 +202,10 @@ def make_handler(desk):
             desk.early = where.path == "/prepare"
             try:
                 if where.path == "/open":
-                    desk.take(parse_qs(where.query).get("name", [""])[0], self.rfile, size)
+                    desk.take(parse_qs(where.query).get("name", [""])[0], self, size)
                     self.answer(200, desk.state())
                     return
-                body = json.loads(self.rfile.read(size) or b"{}")
+                body = json.loads(self.read(size) or b"{}")
                 if desk.db is None:
                     raise ValueError("pick a file first")
                 if where.path in ("/check", "/quick"):
