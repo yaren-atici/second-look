@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 
+from second_look.checks import run_checks
 from second_look.database import Database
 from second_look.memory import Memory
 from second_look.model import ModelError, Ollama, only_sql
@@ -448,3 +449,48 @@ def test_odds_go_down_when_the_other_answer_is_different(shop, fake, said, odds)
     model = fake(RIGHT, said, "Yes")
     model.steps = True
     assert review(QUESTION, "SELECT count(*) FROM items", shop, Finder(shop), [model]).odds == odds
+
+
+def test_checks_that_did_not_finish_are_reported(shop, fake, monkeypatch):
+    from second_look import checks
+    monkeypatch.setitem(checks.CHECKS, "tie", lambda *a: 1 / 0)
+    model = fake("- fits\nYes")
+    model.steps = True
+    r = first_look("How many customers are there?", "SELECT count(*) FROM customers", shop, Finder(shop), [model])
+    assert r.unfinished == ["tie"] and r.verdict == "unsure" and not r.odds
+    assert r.missing_checks.startswith(f"{len(checks.CHECKS) - 1} of {len(checks.CHECKS)} data checks finished")
+
+
+def test_a_slow_check_counts_as_not_finished(shop, monkeypatch):
+    from second_look import checks
+    slow = "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT count(*) FROM r"
+    monkeypatch.setattr(checks, "CHECKS", {"slow": lambda db, tree, result: db.run(slow) and None, "empty": checks.check_empty})
+    left = []
+    checks.run_checks(shop, "SELECT 1", shop.run("SELECT 1"), "", left)
+    assert left == ["slow"]
+
+
+ORDERS = [("DESC", "agree"), ("ASC", "ask")]
+
+
+@pytest.mark.parametrize("way, verdict", ORDERS)
+def test_the_order_matters_when_the_question_asks_for_it(shop, fake, way, verdict):
+    mine, other = "SELECT id FROM customers ORDER BY id DESC", f"SELECT id FROM customers ORDER BY id {way}"
+    r = review("List the customer ids in descending order", mine, shop, Finder(shop), [fake(other)])
+    assert r.verdict == verdict
+    r = review("List the customer ids", mine, shop, Finder(shop), [fake(other)])
+    assert r.verdict == "agree"
+
+
+def test_rows_with_the_same_rank_can_come_in_any_order(shop, fake):
+    mine = "SELECT name, city FROM customers ORDER BY city DESC, id"
+    r = review("List names sorted by city", mine, shop, Finder(shop), [fake("SELECT name, city FROM customers ORDER BY city DESC, id DESC")])
+    assert r.verdict == "agree"
+    r = review("List names sorted by city", "SELECT name FROM customers ORDER BY city DESC", shop, Finder(shop), [fake(mine)])
+    assert r.verdict == "agree"
+
+
+def test_a_missing_sort_is_noticed(shop):
+    sql = "SELECT name FROM customers"
+    assert "not_sorted" in run_checks(shop, sql, shop.run(sql), "List the names in alphabetical order")
+    assert "not_sorted" not in run_checks(shop, sql, shop.run(sql), "List the names of customers with an order")

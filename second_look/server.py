@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 try:
@@ -25,7 +26,24 @@ NEXT = {
     "unsure": "Say that the answer could not be confirmed.",
     "broken": "Fix the query and check it again.",
 }
+KEEP_SECONDS = 600
+opened = {}
 ALONE = "The checks found nothing wrong, but no second query could confirm it. Say so if the number is important."
+
+
+def open_once(target, notes, embed, model):
+    def stamp(path):
+        try:
+            return os.stat(path).st_mtime_ns, os.stat(path).st_size
+        except OSError:
+            return None
+
+    key = (target, notes, embed, stamp(target), stamp(f"{target}-wal"))
+    if opened.get("key") != key or time.monotonic() - opened["time"] > KEEP_SECONDS:
+        db = open_database(target)
+        finder = Finder(db, read_notes(notes), model.embed if embed else None)
+        opened.update(key=key, time=time.monotonic(), pair=(db, finder))
+    return opened["pair"]
 
 
 def short(result):
@@ -45,8 +63,7 @@ def check_sql(question: str, sql: str, quick: bool = False) -> dict:
         embed = os.environ.get("SECOND_LOOK_EMBED", "")
         names = [n.strip() for n in (os.environ.get("SECOND_LOOK_MODELS") or usual_model(target)).split(",") if n.strip()]
         models = [Ollama(n, embed) for n in names[:3]]
-        db = open_database(target)
-        finder = Finder(db, read_notes(os.environ.get("SECOND_LOOK_NOTES")), models[0].embed if embed else None)
+        db, finder = open_once(target, os.environ.get("SECOND_LOOK_NOTES"), embed, models[0])
         memory = Memory(os.environ.get("SECOND_LOOK_MEMORY", Path.home() / ".second-look" / "memory.db"))
         r = first_look(question, sql, db, finder, models) if quick else look(question, sql, db, finder, models, memory)
     except (OSError, ModelError, RuntimeError, ValueError, sqlite3.Error) as e:
@@ -67,7 +84,7 @@ def check_sql(question: str, sql: str, quick: bool = False) -> dict:
     likely = None if r.likely is None else ([sql] + [o.sql for o in different_answers(r.opinions)])[r.likely]
     answer = {"verdict": r.verdict, "reason": safe(r.reason) if r.verdict == "broken" else r.reason, "next_step": ALONE if r.verdict == "fine" and not quick else NEXT[r.verdict],
               "right_out_of_100_in_tests": r.odds or None, "judge_says_right": r.judged, "most_likely_sql": likely and safe_sql(likely),
-              "warnings": [safe(w) for w in [*r.findings.values(), *r.doubts]], "others": others, "based_on": [safe(str(x)) for x in r.sources[:12]]}
+              "checks_not_finished": r.missing_checks or None, "warnings": [safe(w) for w in [*r.findings.values(), *r.doubts]], "others": others, "based_on": [safe(str(x)) for x in r.sources[:12]]}
     if show:
         answer["rows"] = short(r.result)
     else:

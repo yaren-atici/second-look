@@ -1,18 +1,25 @@
 # Second Look
 
+[![tests](https://github.com/yaren-atici/second-look/actions/workflows/tests.yml/badge.svg)](https://github.com/yaren-atici/second-look/actions/workflows/tests.yml)
+
 **AI writes SQL in seconds. When it gets it wrong, you don't see an error, you see a number that looks fine.**
 
 Second Look catches most of these mistakes before the number ends up in your report.
 
+<img src="docs/demo.gif" width="420" alt="A query about Slovakian gas stations forgets the country. It is caught in 2.6 seconds, then the right answer, 35.7% and not 25%, is shown next to it">
+
 | Results | |
 |---|---|
-| Wrong queries it caught | **94%** (137 of 146) |
+| Wrong queries it caught, 300 benchmark queries | **94%** (137 of 146) |
+| Wrong queries it caught, written by a strong 2026 model | **65%** (58 of 89, first look only) |
 | Right when it says a query is fine | **93%** |
 | GPT-4 answers that were right | **63%** without it, **94%** when three other models agree |
 | Time for the first look | about **3 seconds** on my laptop |
 | Price | free, it runs on your own computer |
 
-It is careful on purpose, so it also stops at about one in four right queries and asks you to look again. All the tests are explained below.
+Strong models make fewer mistakes, and the ones that are left are harder to catch. The tool is also careful, so in the 300 queries it stopped at about one in four right ones. You can [repeat both tests](benchmark/README.md) from the saved answers, without a graphics card.
+
+You can also [try some examples](https://yaren-atici.github.io/second-look/) in the browser, without installing anything.
 
 ## How it works
 
@@ -46,7 +53,7 @@ flowchart TD
 | Retrieval | BM25 over tables, columns and notes, a lookup of words from the question in the data, and embeddings if you want them | `search.py`, `notes.py` |
 | Memory | answers you confirmed before are added to the prompt for similar questions | `memory.py` |
 | Judge and writer | prompts, one retry when the query fails, votes when there is more than one model | `review.py`, `model.py` |
-| Data checks | 23 rules on the parsed query, tested by running small changes of it | `checks.py` |
+| Data checks | 24 rules on the parsed query, tested by running small changes of it | `checks.py` |
 | Comparison | compares the results and not the SQL text, then explains the difference | `compare.py`, `explain.py` |
 | Ways to use it | browser page, terminal, MCP server | `web.py`, `cli.py`, `server.py` |
 
@@ -99,19 +106,22 @@ ollama pull qwen2.5-coder:7b
 }
 ```
 
-## What it does
+## What it checks
 
-- Finds the tables, columns and notes that fit the question, and shows where each one came from. It can read dbt yml files and plain markdown glossaries.
-- Looks for words from the question inside the data, so "Gdynia" leads to `customers.city`.
-- Gives the second model one chance to fix its query if it fails or one of the data checks finds a problem.
-- Runs data checks on the first query: empty answers, whole number division, ties cut off by LIMIT, missing values sorted first, joins that count the same row twice, counting rows when the question asks about people or things, joins that drop rows for no reason, codes from the question that the query never uses, dates that also hold a time, a different year than the question, numbers and dates saved as text (where 99 counts as bigger than 227), filter values that never appear in the data, a LIMIT after a total, and column names that do not exist, conditions that compare nothing, a LIMIT nobody asked for, many rows when the question asks for one number, date functions on text that is not a date, and a named row that ends up in its own answer (who has the same score as Ada, and Ada is in the list). When a filter value is missing from the column, it shows the closest one or says which other column has it.
-- Says how the queries differ in plain words, for example "Only the other query filters on orders.status = 'paid'". This comes from comparing the two queries, a model does not write it.
-- Shows how often answers like this one were right in my tests, from 94 of 100 when three models agree to 4 of 100 when nobody agrees and a check complains.
-- Can ask up to three models when the number matters.
-- Points at the answer that is most likely right. Every model has a vote, answers with a warning lose points, and one model reads the question again and says yes or no to each query.
+- **Filters:** a value that is never in the data ("Gdynya"), a year or code from the question that the query does not use, AND and OR mixed without brackets.
+- **Counting:** joins that count the same row twice, rows counted when the question asks about people, whole number division.
+- **Lists:** ties cut off by LIMIT, missing values sorted first, no sorting when the question asks for an order.
+- **Types:** numbers and dates saved as text, where 99 is bigger than 227.
+- **Empty answers:** no rows, only empty values, or a zero that nobody expected.
+
+When it finds something, it says what and where, for example "city is never 'gdynia' in the data. It is written 'Gdynia'." If a check could not finish in time, it says that too.
+
+## What else it can do
+
+- Reads SQLite, CSV and Excel files and PostgreSQL. Numbers like $4,000 and dates like 31/12/2024 are cleaned up, and the page lists every change. A date that can mean two days, like 03/04/2024, stays as it is.
+- Uses your dbt yml files or a markdown glossary, so it knows what a column means.
 - Remembers which answer you picked and uses it for similar questions.
-- Reads SQLite, CSV and Excel files and PostgreSQL databases. Numbers written for people, like 6,186 or $4,000 or N/A, become real numbers, dates like 31/12/2024 or May 2, 1950 become 2024-12-31 and 1950-05-02, a total row at the bottom is left out, and the page lists what was changed. When a date can mean two days, like 03/04/2024, it stays as it is and the page says so.
-- Works as a page in your browser, from the terminal, and as an MCP server that other tools can call.
+- Asks up to three models when the number matters, and shows which answer is most likely right.
 
 ## Does it help
 
@@ -128,7 +138,7 @@ So an answer that passes with three other models was right 94% of the time, up f
 
 I repeated the test with a newer system, RSL-SQL with GPT-4o, on 496 questions where [other researchers corrected the answers](https://github.com/uiuc-kang-lab/text_to_sql_benchmarks). 31.2% of its queries were wrong. After a second system and the data checks 6.7% got through, and with three systems 2.0%. I looked at the mistakes in this set to write some of the newer checks, so these two numbers are a bit optimistic.
 
-The next test asks the tool itself. In [NL2SQL-BUGs](https://github.com/HKUSTDial/NL2SQL-Bugs-Benchmark) people marked queries as right or wrong. I picked 300 of them at random that the models on my laptop had never seen. With one model 84.7% of the decisions were right. It noticed 137 of the 146 wrong queries, and it also stopped at 37 of the 154 right ones. When it said a query was fine, it was right 93% of the time. The paper reports 76.8% for GPT-4o, but on the whole set, so the two numbers are not from the same questions.
+The next test asks the tool itself. In [NL2SQL-BUGs](https://github.com/HKUSTDial/NL2SQL-Bugs-Benchmark) people marked queries as right or wrong. I picked 300 of them at random that the models on my laptop had never seen. With one model 84.7% of the decisions were right. It noticed 137 of the 146 wrong queries, and it also stopped at 37 of the 154 right ones. When it said a query was fine, it was right 93% of the time. After this test I changed one rule, and with the same saved answers it is now 86.0% and 33 of the right ones. The paper reports 76.8% for GPT-4o, but on the whole set, so the two numbers are not from the same questions.
 
 Newer models make fewer mistakes, and the mistakes are harder to see. I took the [published answers](https://github.com/ashishsinha1602/schemagate) of one of the strongest models of 2026 to the same 496 corrected questions. 89 of them were wrong. The data checks alone, without any model, noticed 37 of these and stopped at 7 of the 407 right ones. I wrote two of the checks after reading some of its mistakes, before that it was 34. The whole first look, with the small model reading the query too, noticed 58 of the 89 and stopped at 41 of the 407 right ones.
 
@@ -150,6 +160,8 @@ While testing the double counting check I also found questions where the benchma
 
 - Models can make the same mistake. With one extra model about one in eight answers that pass is still wrong, with three about one in sixteen.
 - It also stops at some right queries. That is fine for a number that goes into a report, but it can be too much for a quick look.
+- The order of the rows is only compared when the question asks for an order, and only the first sorting column.
+- On big or slow databases some data checks can run out of time. Then you see which ones, and the answer is never called fine.
 - An answer of zero always gets a warning, even when zero is right.
 - The table above was measured on SQLite. On PostgreSQL I ran a smaller test with the same databases and five older models. With three other models, 90 to 94% of the answers that passed were right.
 - The benchmark queries come from older models, so the numbers will be different for newer ones.

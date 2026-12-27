@@ -53,6 +53,8 @@ def main(argv=None):
         print(clean(f"\n{r.verdict.upper()}: {r.reason}{odds}\n\n1. The query you gave:\n{show(r.result)}"))
         for doubt in r.doubts:
             print(clean(f"\n? {doubt}"))
+        if r.missing_checks:
+            print(f"\n! {r.missing_checks}")
         others = different_answers(r.opinions)
         for n, o in enumerate(others, 2):
             print(clean(f"\n{n}. {o.model} answered:\n{show(o.result)}\n\n{o.sql}\n\n" + "\n".join(o.why)))

@@ -90,7 +90,7 @@ class Desk:
         self.last = (question, [sql] + [o.sql for o in others])
         return {"verdict": r.verdict, "reason": r.reason, "odds": r.odds, "first": rows_for_page(r.result), "notes": list(r.findings.values()),
                 "others": [{"model": o.model, "sql": o.sql, "result": rows_for_page(o.result), "why": o.why, "judged": o.judged} for o in others],
-                "likely": r.likely, "judged": r.judged, "doubts": r.doubts, "asked": len(r.opinions), "sources": r.sources[:12], "remembered": [q for q, _, _ in r.remembered]}
+                "likely": r.likely, "judged": r.judged, "doubts": r.doubts, "missing": r.missing_checks, "asked": len(r.opinions), "sources": r.sources[:12], "remembered": [q for q, _, _ in r.remembered]}
 
     def prepare(self, question):
         memory = Memory(self.memory_path)

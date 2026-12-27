@@ -27,11 +27,12 @@ def match_columns(small, big):
         nonlocal tries
         if len(done) == width:
             tries += 1
-            return {tuple(r[j] for j in done) for r in b} == a
+            return {tuple(r[j] for j in done) for r in b} == a and done
         for j in options[len(done)]:
-            if j not in done and tries < 500 and search(done + [j]):
-                return True
-        return False
+            found = tries < 500 and j not in done and search(done + [j])
+            if found:
+                return found
+        return []
 
     return search([])
 
@@ -48,3 +49,12 @@ def compare(first, second):
         return "repeats"
     small, big = (a, b) if len(a[0]) <= len(b[0]) else (b, a)
     return "same" if match_columns(small, big) else "different"
+
+
+def same_order(first, second):
+    a, b = table(first), table(second)
+    small, big = (a, b) if not a or not b or len(a[0]) <= len(b[0]) else (b, a)
+    if not small or len(small) != len(big):
+        return True
+    places = range(len(small[0])) if len(small[0]) == len(big[0]) and Counter(small) == Counter(big) else match_columns(small, big)
+    return small == [tuple(row[i] for i in places) for row in big]

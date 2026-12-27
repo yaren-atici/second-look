@@ -593,34 +593,56 @@ def check_one_number(db, tree, result, question):
         return f"The question asks for one number, but the query returns {len(result.rows)} rows."
 
 
-CHECKS = {"empty": check_empty, "division": check_division, "tie": check_tie, "nulls": check_nulls, "repeats": check_repeats,
-          "counted": check_counted, "mentioned": check_mentioned, "dates": check_dates, "same_row": check_same_row,
-          "extra_join": check_extra_join, "and_or": check_and_or, "unknown": check_unknown_value, "years": check_years, "months": check_months,
-          "no_comparison": check_no_comparison, "no_such_column": check_no_such_column,
-          "text_numbers": check_text_numbers, "text_dates": check_text_dates, "not_a_date": check_not_a_date, "itself": check_itself,
-          "late_limit": check_late_limit, "own_limit": check_own_limit, "one_number": check_one_number}
+WANTS_ORDER = re.compile(r"\b(in|by) (\w+ )?(\w+ )?order\b|\b(ascending|descending|alphabetical(ly)?|chronological(ly)?|sort(ed)?|order(ed)? by|rank(ed)? (them |the \w+ )?(by|from))\b"
+                         r"|\bfrom (the )?(highest|lowest|most|least|oldest|youngest|newest|earliest|latest|largest|smallest|biggest) to\b", re.I)
+
+
+def check_not_sorted(db, tree, result, question):
+    if len(result.rows) > 1 and WANTS_ORDER.search(question) and not tree.args.get("order") and len(set(result.rows)) > 1:
+        return "The question asks for an order, but the query does not sort the rows."
+
+
+CHECKS = {"empty": check_empty, "mentioned": check_mentioned, "years": check_years, "months": check_months, "no_such_column": check_no_such_column,
+          "late_limit": check_late_limit, "own_limit": check_own_limit, "one_number": check_one_number, "not_sorted": check_not_sorted,
+          "same_row": check_same_row, "unknown": check_unknown_value, "no_comparison": check_no_comparison, "not_a_date": check_not_a_date,
+          "text_numbers": check_text_numbers, "text_dates": check_text_dates, "dates": check_dates, "division": check_division,
+          "and_or": check_and_or, "itself": check_itself, "nulls": check_nulls, "extra_join": check_extra_join, "counted": check_counted,
+          "repeats": check_repeats, "tie": check_tie}
 CHECK_SECONDS = 6
-NEED_QUESTION = {"own_limit", "one_number", "years", "months", "repeats", "counted", "mentioned", "extra_join"}
+NEED_QUESTION = {"not_sorted", "own_limit", "one_number", "years", "months", "repeats", "counted", "mentioned", "extra_join"}
 
 
-def run_checks(db, sql, result, question=""):
+def run_checks(db, sql, result, question="", unfinished=None):
     if not result.ok:
         return {}
+    unfinished = [] if unfinished is None else unfinished
     try:
         tree = sqlglot.parse_one(sql, dialect=db.dialect)
     except (sqlglot.errors.SqlglotError, RecursionError):
         tree = None
-    found, start, db = {}, time.monotonic(), copy.copy(db)
+    found, start, db, stopped = {}, time.monotonic(), copy.copy(db), []
+    ask = db.run
+
+    def run(query):
+        got = ask(query)
+        if got.error.startswith("stopped after"):
+            stopped.append(query)
+        return got
+
+    db.run = run
     for name, check in CHECKS.items():
-        db.seconds = max(1, round(CHECK_SECONDS - (time.monotonic() - start)))
-        if time.monotonic() - start > CHECK_SECONDS:
-            break
-        if tree is None and name != "empty":
+        db.seconds = max(1, min(2, round(CHECK_SECONDS - (time.monotonic() - start))))
+        if time.monotonic() - start > CHECK_SECONDS or tree is None and name != "empty":
+            unfinished.append(name)
             continue
+        stopped.clear()
         try:
             note = check(db, tree, result, question) if name in NEED_QUESTION else check(db, tree, result)
         except (sqlglot.errors.SqlglotError, AttributeError, LookupError, TypeError, ValueError, ArithmeticError, RecursionError):
             note = None
+            unfinished.append(name)
+        if stopped and not note:
+            unfinished.append(name)
         if note:
             found[name] = note
     return found

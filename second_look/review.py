@@ -3,10 +3,10 @@ import math
 import re
 from dataclasses import dataclass, field
 
-from .checks import run_checks, used_columns, write_like_the_data
-from .compare import compare
+from .checks import CHECKS, WANTS_ORDER, run_checks, used_columns, write_like_the_data
+from .compare import compare, same_order
 from .database import Result
-from .explain import differences
+from .explain import differences, order_of, say
 from .search import plain
 
 RULES = ("Write one {kind} query that answers the question. Return only the columns the question asks for. {rules}"
@@ -89,6 +89,14 @@ class Review:
     likely: int | None = None
     judged: str = ""
     doubts: list = field(default_factory=list)
+    unfinished: list = field(default_factory=list)
+
+    @property
+    def missing_checks(self):
+        if not self.unfinished:
+            return ""
+        names = ", ".join(n.replace("_", " ") for n in self.unfinished[:6]) + (" ..." if len(self.unfinished) > 6 else "")
+        return f"{len(CHECKS) - len(self.unfinished)} of {len(CHECKS)} data checks finished. These did not, so they could not warn you: {names}."
 
 
 def shown(db, name):
@@ -332,12 +340,12 @@ def most_likely(result, findings, opinions, judged=""):
 
 
 def first_look(question, sql, db, finder, models):
-    result = db.run(sql)
-    findings = run_checks(db, sql, result, question)
+    result, unfinished = db.run(sql), []
+    findings = run_checks(db, sql, result, question, unfinished)
     if not result.ok:
         return broken(db, sql, result)
     if result.cut:
-        return Review("unsure", f"The answer has more than {db.max_rows} rows, too many to compare.", sql, result, findings=findings)
+        return Review("unsure", f"The answer has more than {db.max_rows} rows, too many to compare.", sql, result, findings=findings, unfinished=unfinished)
     checker = next((m for m in models if getattr(m, "steps", False)), None)
     doubts = []
     judged = judge(db, finder, question, sql, result, checker, doubts) if checker and not findings else ""
@@ -345,27 +353,33 @@ def first_look(question, sql, db, finder, models):
         verdict, reason = "ask", "The query has something worth checking."
     elif judged == "no":
         verdict, reason = "ask", "A closer look says the query may not fit the question."
+    elif unfinished:
+        verdict, reason = "unsure", "The data checks that finished found nothing, but some could not finish."
     elif judged == "yes":
         verdict, reason = "fine", "The data checks found nothing, and the query fits the question."
     else:
         verdict, reason = "unsure", "The data checks found nothing."
-    return Review(verdict, reason, sql, result, [], findings, odds=QUICK_RIGHT.get(verdict, 0) if checker else 0, judged=judged, doubts=doubts)
+    return Review(verdict, reason, sql, result, [], findings, odds=QUICK_RIGHT.get(verdict, 0) if checker else 0, judged=judged, doubts=doubts, unfinished=unfinished)
 
 
 def review(question, sql, db, finder, models, memory=None):
-    result = db.run(sql)
-    findings = run_checks(db, sql, result, question)
+    result, unfinished = db.run(sql), []
+    findings = run_checks(db, sql, result, question, unfinished)
     remembered = memory.similar(db.name, question) if memory else []
     if not result.ok:
         return broken(db, sql, result)
     if result.cut:
-        return Review("unsure", f"The answer has more than {db.max_rows} rows, too many to compare.", sql, result, findings=findings)
+        return Review("unsure", f"The answer has more than {db.max_rows} rows, too many to compare.", sql, result, findings=findings, unfinished=unfinished)
     written, sources = other_queries(question, db, finder, models, remembered)
-    opinions, repeats = [], False
+    opinions, repeats, shuffled = [], False, False
     for model, (other_sql, other) in zip(models, written):
         how = "same" if as_percent(result, other, question) else compare(result, other)
         repeats = repeats or how == "repeats"
         why = differences(sql, other_sql, db) if how in ("different", "repeats") else []
+        if how == "same" and WANTS_ORDER.search(question) and not same_order(result, other):
+            mine, theirs = order_of(sql, db), order_of(other_sql, db)
+            if mine and theirs and mine[0] != theirs[0]:
+                how, shuffled, why = "order", True, say("sorts by", {", ".join(mine)}, {", ".join(theirs)})
         notes = run_checks(db, other_sql, other, question) if other.ok else {}
         opinions.append(Opinion(model.name, other_sql, other, how == "same", why, notes, 1.2 if getattr(model, "steps", False) else 1.0))
     judged, doubts, checker = "", [], next((m for m in models if getattr(m, "steps", False)), None)
@@ -377,7 +391,7 @@ def review(question, sql, db, finder, models, memory=None):
             o.judged = judge(db, finder, question, o.sql, o.result, checker)
     working = [o for o in opinions if o.result.ok]
     agree = sum(o.same for o in opinions)
-    fits = judged == "yes" and not findings
+    fits = judged == "yes" and not findings and not unfinished
     if not working and fits:
         verdict, reason = "fine", "The other model could not write a working query, but the data checks found nothing and the query fits the question."
     elif fits and not agree and not repeats and all("empty" in o.findings for o in working):
@@ -386,6 +400,8 @@ def review(question, sql, db, finder, models, memory=None):
         verdict, reason = "unsure", "No other model could write a working query, so nothing confirms this answer."
     elif agree == 0 and len(working) >= 2 and len(different_answers(opinions)) == 1:
         verdict, reason = "ask", f"{'Both' if len(working) == 2 else 'All ' + str(len(working))} other models gave the same answer, and it is not yours. Yours is probably wrong."
+    elif shuffled and all(o.same or compare(result, o.result) == "same" for o in working):
+        verdict, reason = "ask", "The rows are the same, but they are sorted differently, and the question asks for an order."
     elif agree < len(working) and not repeats:
         count = "The other model got a different answer." if len(working) == 1 else f"{agree} of {len(working)} other models got your answer."
         verdict, reason = "ask", f"{count} Look at both and pick the one you meant."
@@ -402,11 +418,13 @@ def review(question, sql, db, finder, models, memory=None):
     else:
         verdict, reason = "agree", f"{len(models)} other model{'s' if len(models) > 1 else ''} wrote a separate query and got the same answer."
     odds = how_often_right(len(models), agree, findings) if len(working) == len(models) and not repeats and not (judged == "no" and agree == len(models)) else 0
-    if verdict == "fine":
+    if unfinished:
+        odds = 0
+    elif verdict == "fine":
         odds = QUICK_RIGHT["fine"]
     elif len(models) == len(working) == 1 and judged and not findings:
         odds = WITH_JUDGE[bool(agree) or repeats, judged]
-    return Review(verdict, reason, sql, result, opinions, findings, sources, remembered, odds, most_likely(result, findings, opinions, judged), judged, doubts)
+    return Review(verdict, reason, sql, result, opinions, findings, sources, remembered, odds, None if shuffled else most_likely(result, findings, opinions, judged), judged, doubts, unfinished)
 
 
 def look(question, sql, db, finder, models, memory=None):

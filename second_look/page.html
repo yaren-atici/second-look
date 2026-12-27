@@ -169,6 +169,7 @@ function show(r, sql, more) {
   r.notes.forEach(n => top.append(el("p", n)));
   if (r.doubts.length) top.append(el("p", "What the model noticed (it can be wrong):", "soft"));
   r.doubts.forEach(n => top.append(el("p", n)));
+  if (r.missing) top.append(el("p", r.missing));
   if (r.odds) top.append(el("p", `In tests, ${r.odds} of 100 first answers in this situation were right.`, "soft"));
   const choose = r.verdict === "ask" && r.asked > 0;
   if (more) top.append(el("p", "Now another model writes its own query to compare. This takes a bit longer, and it can change the result.", "soft"));

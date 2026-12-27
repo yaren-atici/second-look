@@ -1,0 +1,300 @@
+{"id": "2", "right": false, "verdict": "unsure", "judge": "no", "checks": [], "unfinished": []}
+{"id": "7", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "14", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "no_comparison"], "unfinished": []}
+{"id": "21", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "25", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "26", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "42", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "58", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "70", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "75", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "99", "right": false, "verdict": "ask", "judge": "", "checks": ["extra_join"], "unfinished": []}
+{"id": "100", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "107", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "110", "right": false, "verdict": "ask", "judge": "", "checks": ["extra_join", "tie"], "unfinished": []}
+{"id": "111", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "116", "right": true, "verdict": "ask", "judge": "yes", "checks": ["tie"], "unfinished": []}
+{"id": "117", "right": false, "verdict": "unsure", "judge": "no", "checks": [], "unfinished": []}
+{"id": "120", "right": false, "verdict": "ask", "judge": "", "checks": ["tie"], "unfinished": []}
+{"id": "161", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "163", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "165", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "167", "right": false, "verdict": "ask", "judge": "", "checks": ["tie"], "unfinished": []}
+{"id": "182", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "187", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "192", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "213", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "214", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "215", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "217", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "230", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "237", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "240", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "243", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "263", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "279", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "280", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "290", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "293", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "311", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "324", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "328", "right": false, "verdict": "ask", "judge": "yes", "checks": ["counted"], "unfinished": []}
+{"id": "343", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "mentioned", "unknown"], "unfinished": []}
+{"id": "352", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "356", "right": false, "verdict": "ask", "judge": "", "checks": ["counted"], "unfinished": []}
+{"id": "359", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "368", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "372", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "373", "right": true, "verdict": "ask", "judge": "yes", "checks": ["tie"], "unfinished": []}
+{"id": "378", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "380", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "381", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "382", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "386", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "390", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "394", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "403", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "419", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "423", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "424", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "428", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "429", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "431", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "444", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "447", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "448", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "449", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "459", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "460", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "464", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats", "unknown"], "unfinished": []}
+{"id": "468", "right": false, "verdict": "ask", "judge": "", "checks": ["mentioned"], "unfinished": []}
+{"id": "473", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "476", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "479", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "481", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "483", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "486", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "490", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "491", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "493", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "494", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "499", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "500", "right": false, "verdict": "ask", "judge": "", "checks": ["repeats"], "unfinished": []}
+{"id": "504", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "515", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "523", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "529", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "548", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "559", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "560", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "564", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "566", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "567", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "569", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "598", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "599", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "610", "right": false, "verdict": "ask", "judge": "no", "checks": ["counted", "empty"], "unfinished": []}
+{"id": "616", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "617", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "618", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "619", "right": true, "verdict": "fine", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "625", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "636", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "640", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "642", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "651", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "667", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "674", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "706", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "709", "right": false, "verdict": "unsure", "judge": "no", "checks": ["empty"], "unfinished": []}
+{"id": "714", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "719", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "720", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "empty", "repeats"], "unfinished": []}
+{"id": "723", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "726", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "733", "right": false, "verdict": "ask", "judge": "yes", "checks": ["nulls", "text_dates", "tie"], "unfinished": []}
+{"id": "734", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "737", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "744", "right": false, "verdict": "ask", "judge": "", "checks": ["and_or"], "unfinished": []}
+{"id": "746", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "758", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "770", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "771", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "796", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "802", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "808", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "814", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "820", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "839", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": ["tie"]}
+{"id": "845", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "867", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "884", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "891", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "895", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "897", "right": true, "verdict": "fine", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "898", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "900", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "919", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "929", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "934", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "935", "right": false, "verdict": "ask", "judge": "yes", "checks": ["empty"], "unfinished": []}
+{"id": "937", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "955", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "956", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "963", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "965", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "968", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "976", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "983", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "995", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1005", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1019", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1023", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1040", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1042", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1049", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1052", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1062", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1067", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1069", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1070", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1072", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1077", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "repeats"], "unfinished": []}
+{"id": "1095", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1100", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1102", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1112", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1114", "right": false, "verdict": "ask", "judge": "no", "checks": ["and_or", "unknown"], "unfinished": []}
+{"id": "1128", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1132", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1138", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1142", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1152", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1153", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1162", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1163", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1168", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1177", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1178", "right": false, "verdict": "ask", "judge": "", "checks": ["same_row", "tie"], "unfinished": []}
+{"id": "1179", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1181", "right": false, "verdict": "unsure", "judge": "no", "checks": ["tie"], "unfinished": []}
+{"id": "1203", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1226", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1227", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1232", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1233", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1236", "right": true, "verdict": "ask", "judge": "", "checks": ["text_numbers"], "unfinished": []}
+{"id": "1245", "right": false, "verdict": "ask", "judge": "", "checks": ["years"], "unfinished": []}
+{"id": "1246", "right": false, "verdict": "ask", "judge": "", "checks": ["years"], "unfinished": []}
+{"id": "1247", "right": false, "verdict": "ask", "judge": "", "checks": ["counted"], "unfinished": []}
+{"id": "1248", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1249", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1256", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1263", "right": false, "verdict": "unsure", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1276", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "1288", "right": false, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "1289", "right": true, "verdict": "ask", "judge": "", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "1310", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1316", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1317", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1328", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1339", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1340", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1351", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1358", "right": false, "verdict": "unsure", "judge": "", "checks": [], "unfinished": []}
+{"id": "1362", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1365", "right": false, "verdict": "ask", "judge": "", "checks": ["nulls", "tie"], "unfinished": []}
+{"id": "1366", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1367", "right": false, "verdict": "ask", "judge": "", "checks": ["tie"], "unfinished": []}
+{"id": "1380", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1382", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1384", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1386", "right": false, "verdict": "ask", "judge": "no", "checks": ["same_row"], "unfinished": []}
+{"id": "1407", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty"], "unfinished": []}
+{"id": "1414", "right": true, "verdict": "fine", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1427", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1428", "right": false, "verdict": "ask", "judge": "", "checks": ["tie"], "unfinished": []}
+{"id": "1429", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1439", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1440", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1474", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1482", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1483", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1493", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1511", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1520", "right": false, "verdict": "ask", "judge": "no", "checks": ["repeats"], "unfinished": []}
+{"id": "1522", "right": false, "verdict": "ask", "judge": "", "checks": ["tie"], "unfinished": []}
+{"id": "1532", "right": false, "verdict": "ask", "judge": "", "checks": ["counted"], "unfinished": []}
+{"id": "1536", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1558", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1569", "right": true, "verdict": "ask", "judge": "yes", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "1574", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1583", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1585", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1595", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1601", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1611", "right": true, "verdict": "fine", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1613", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1618", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1619", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1620", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1630", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1632", "right": false, "verdict": "ask", "judge": "no", "checks": ["counted", "repeats"], "unfinished": []}
+{"id": "1633", "right": true, "verdict": "ask", "judge": "no", "checks": ["counted"], "unfinished": []}
+{"id": "1642", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1654", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1655", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1665", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1682", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1694", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1697", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty", "unknown", "years"], "unfinished": []}
+{"id": "1701", "right": true, "verdict": "ask", "judge": "", "checks": ["text_numbers"], "unfinished": []}
+{"id": "1723", "right": true, "verdict": "ask", "judge": "", "checks": ["counted"], "unfinished": []}
+{"id": "1727", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1737", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1739", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1747", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1762", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1768", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1783", "right": true, "verdict": "fine", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1784", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1787", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1798", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1799", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1811", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1812", "right": false, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1813", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1822", "right": true, "verdict": "unsure", "judge": "yes", "checks": ["tie"], "unfinished": []}
+{"id": "1831", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1838", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1840", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1841", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1842", "right": true, "verdict": "ask", "judge": "yes", "checks": ["tie"], "unfinished": []}
+{"id": "1851", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1854", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1856", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1862", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1863", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1880", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1883", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1886", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1887", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1890", "right": true, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1895", "right": false, "verdict": "ask", "judge": "no", "checks": ["repeats"], "unfinished": []}
+{"id": "1896", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1899", "right": true, "verdict": "ask", "judge": "", "checks": ["same_row"], "unfinished": []}
+{"id": "1949", "right": false, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1950", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1957", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1959", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1961", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1962", "right": true, "verdict": "ask", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1963", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1967", "right": false, "verdict": "ask", "judge": "", "checks": ["empty"], "unfinished": []}
+{"id": "1969", "right": false, "verdict": "ask", "judge": "no", "checks": [], "unfinished": []}
+{"id": "1972", "right": false, "verdict": "ask", "judge": "", "checks": ["empty", "unknown"], "unfinished": []}
+{"id": "1974", "right": true, "verdict": "ask", "judge": "no", "checks": ["empty"], "unfinished": []}
+{"id": "1987", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1993", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1994", "right": true, "verdict": "agree", "judge": "yes", "checks": [], "unfinished": []}
+{"id": "1995", "right": false, "verdict": "ask", "judge": "no", "checks": ["empty"], "unfinished": []}

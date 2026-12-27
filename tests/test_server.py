@@ -56,3 +56,16 @@ def test_rows_can_be_shared_when_the_user_wants_it(ask, monkeypatch):
     monkeypatch.setenv("SECOND_LOOK_SHOW_ROWS", "1")
     answer = ask("What is the highest total?", "SELECT MAX(total), x'00ff' FROM orders")
     assert answer["rows"][0][0] == 7308 and isinstance(answer["rows"][0][1], str)
+
+
+def test_the_file_is_opened_once_and_again_after_a_change(ask, monkeypatch):
+    times, real = [], server.open_database
+    monkeypatch.setattr(server, "open_database", lambda target: times.append(target) or real(target))
+    server.opened.clear()
+    for _ in range(3):
+        ask("What is the highest total?", "SELECT MAX(total) FROM orders")
+    assert len(times) == 1
+    with sqlite3.connect(times[0]) as con:
+        con.executemany("INSERT INTO orders VALUES (?, 'Sopot', 9999)", [(n,) for n in range(500)])
+    ask("What is the highest total?", "SELECT MAX(total) FROM orders")
+    assert len(times) == 2

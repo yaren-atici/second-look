@@ -85,6 +85,13 @@ def facts(sql, db):
     }
 
 
+def order_of(sql, db):
+    try:
+        return facts(sql, db)["order"]
+    except (sqlglot.errors.SqlglotError, AttributeError, TypeError, RecursionError):
+        return []
+
+
 def short(part):
     return part if len(part) <= 160 else part[:150] + " ..."
 
