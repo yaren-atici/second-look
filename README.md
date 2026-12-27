@@ -52,6 +52,53 @@ flowchart TD
 
 The writer never sees your query, so it can not copy its mistake.
 
+## How to run it
+
+You need [Python](https://www.python.org/downloads/) 3.11 or newer and [Ollama](https://ollama.com), both free. Get the model once:
+
+```
+ollama pull hf.co/mradermacher/flash-sqlite-4b-GGUF:Q4_K_M
+```
+
+**Windows:** download this repo (Code, then Download ZIP), unzip it and double click `start.bat`. The first start installs what it needs, then the page opens in your browser. Pick a file, write your question, paste the query.
+
+**Mac and Linux:** I only tried the program on Windows and Linux, but it should also work on a Mac.
+
+```
+git clone https://github.com/yaren-atici/second-look.git
+cd second-look
+python3 -m venv .venv
+.venv/bin/pip install -e .
+.venv/bin/second-look-web
+```
+
+**From the terminal.** The commands below are for Mac and Linux, on Windows write `.venv\Scripts\` instead of `.venv/bin/`.
+
+```
+.venv/bin/second-look shop.db "How many customers live in Gdynia?" --sql "SELECT count(*) FROM customers"
+```
+
+**PostgreSQL** needs one more package and another model. Use an account that can only read.
+
+```
+ollama pull qwen2.5-coder:7b
+.venv/bin/pip install -e ".[postgres]"
+.venv/bin/second-look-web postgresql://reader@localhost/shop
+```
+
+**In Cursor and other MCP programs:** run `.venv/bin/pip install -e ".[mcp]"` and add this to the MCP settings, with your own full paths. On Windows the program is `second-look-mcp.exe` in `.venv\Scripts`, and every `\` in the paths has to be written twice.
+
+```json
+{
+  "mcpServers": {
+    "second-look": {
+      "command": "/full/path/second-look/.venv/bin/second-look-mcp",
+      "args": ["/full/path/shop.db"]
+    }
+  }
+}
+```
+
 ## What it does
 
 - Finds the tables, columns and notes that fit the question, and shows where each one came from. It can read dbt yml files and plain markdown glossaries.
