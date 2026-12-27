@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Second Look: check the number before you use it</title>
+<meta name="description" content="A second opinion for SQL that a language model wrote. Try it on real recorded answers.">
+<meta property="og:title" content="Second Look">
+<meta property="og:description" content="A second opinion for SQL that a language model wrote.">
+<style>
+:root{--paper:#eef1f4;--sheet:#f8fafb;--ink:#17222e;--soft:#4c5b6b;--line:#c9d2db;--blue:#1b56c4;--wash:#dce7fa}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.page{max-width:1040px;margin:0 auto;padding:0 24px}
+a{color:var(--blue)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:24px 0;flex-wrap:wrap}
+header strong{font-size:19px}
+nav{display:flex;gap:24px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.02em;font-weight:600;max-width:17ch;margin:40px 0 16px;text-wrap:balance}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:0 0 8px}
+p{max-width:64ch;margin:0 0 16px}
+.lead{font-size:19px;color:var(--soft);margin-bottom:40px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:4px}
+.picks{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.picks button{flex:1 1 150px;min-height:56px;padding:8px 16px;border:0;border-right:1px solid var(--line);background:none;font:inherit;font-size:16px;color:var(--soft);cursor:pointer;text-align:left}
+.picks button:last-child{border-right:0}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+.ask{padding:32px 24px 24px;border-bottom:1px solid var(--line)}
+.ask h2{font-size:clamp(22px,3vw,30px);max-width:34ch;text-wrap:balance}
+.ask p{color:var(--soft);margin:8px 0 0;font-size:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.side{padding:24px;min-width:0}
+.side+.side{border-left:1px solid var(--line)}
+.side h3{margin:0 0 16px;font-size:16px;font-weight:500;color:var(--soft)}
+.big{font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-.03em;font-weight:500;margin:0 0 16px;overflow-wrap:anywhere}
+table{border-collapse:collapse;margin:0 0 16px;font-size:18px}
+td,th{padding:6px 24px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-weight:500;font-size:16px;color:var(--soft)}
+.act{min-height:44px;padding:10px 20px;border:1px solid var(--ink);border-radius:4px;background:none;color:var(--ink);font:inherit;white-space:nowrap;cursor:pointer}
+.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+details{margin:0 0 24px;font-size:16px}
+summary{cursor:pointer;color:var(--soft)}
+code{display:block;margin-top:8px;font:16px/1.5 "Cascadia Code",Consolas,Menlo,monospace;font-feature-settings:"zero";overflow-wrap:anywhere}
+.note{padding:16px 24px;border-top:1px solid var(--line);background:var(--wash)}
+.note p{margin:0}
+.note p+p{margin-top:8px}
+section{margin:96px 0 0}
+.bars{margin:32px 0 16px}
+.bar{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:8px 24px;align-items:center;margin-bottom:16px}
+.track{display:flex;align-items:center;gap:12px}
+.fill{height:32px;background:var(--soft);flex:none}
+.bar:last-child .fill{background:var(--blue)}
+.track b{font-weight:600;font-size:20px}
+.small{font-size:16px;color:var(--soft)}
+footer{margin:96px 0 0;padding:24px 0 48px;border-top:1px solid var(--line)}
+footer p{font-size:16px;color:var(--soft)}
+@media(max-width:680px){.page{padding:0 16px}h1{margin-top:24px}section,footer{margin-top:64px}.pair{grid-template-columns:1fr}.side+.side{border-left:0;border-top:1px solid var(--line)}.picks button{flex-basis:100%;min-height:48px;border-right:0;border-bottom:1px solid var(--line)}.picks button:last-child{border-bottom:0}.bar{grid-template-columns:1fr}.ask,.side,.note{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><strong>Second Look</strong><nav><a href="#results">Results</a><a href="#limits">Limits</a></nav></header>
+<main>
+<h1>The query ran. The number is wrong.</h1>
+<p class="lead">Language models write SQL that runs without errors and still answers a different question. Second Look has another model write its own query, compares the two answers and asks you when they differ. These are real recorded answers. Would you have noticed?</p>
+<div class="sheet">
+<div class="picks" id="picks"></div>
+<div id="case" aria-live="polite"></div>
+</div>
+<section id="results">
+<h2>How many wrong answers get through</h2>
+<p>846 queries written by GPT-4 for real questions about 11 databases. None of these questions were used to write the checks.</p>
+<div class="bars" id="bars"></div>
+<p class="small">Share of answers shown without a warning that are wrong. With one extra model and the checks it stops to ask on 43% of the questions, with three models on 57%.</p>
+</section>
+<section id="limits">
+<h2>Where it fails</h2>
+<p>Two models can misunderstand a question in the same way, and then nothing warns you. The last example above shows that. With one extra model, about one in eight answers that pass is still wrong in this test. With three it is about one in sixteen.</p>
+<p>It asks often. That suits a number going into a report more than a quick look at the data.</p>
+<p>The second opinions in the examples come from a small model running on a laptop. The queries in the chart come from published results of older models, so newer models will score differently.</p>
+</section>
+</main>
+<footer>
+<p>Questions, tables and expected answers come from the <a href="https://bird-bench.github.io/">BIRD benchmark</a>, shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Rows are shortened here. This page keeps no data about you and loads nothing from other sites.</p>
+<p>Made by Yaren.</p>
+</footer>
+</div>
+<script>
+const CASES = [{"id": "424", "db": "card_games", "question": "What proportion of cards do not have a text box with a normal layout?", "hint": "do not have a text box refers to isTextless = 1; proportion refers to DIVIDE(COUNT(Textless = 1 and layout = 'normal'),COUNT(*))*100", "model": "GPT-4o", "sql": "SELECT (CAST(COUNT(*) AS REAL) * 100 / (SELECT COUNT(*) FROM cards WHERE isTextless = 1)) AS proportion FROM cards WHERE isTextless = 1 AND layout = 'normal';", "first": {"names": ["proportion"], "rows": [[100.0]], "total": 1, "unit": "%"}, "notes": [], "first_right": false, "key": {"names": ["answer"], "rows": [[0.2]], "total": 1, "unit": "%"}, "second_sql": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS proportion FROM cards;", "second": {"names": ["proportion"], "rows": [[0.2]], "total": 1, "unit": "%"}, "same": false, "second_right": true, "why": ["Only the other query calculates the number of rows where cards.istextless = 1 AND cards.layout = 'normal'.", "Only your query filters on cards.istextless = 1 and cards.layout = 'normal'."], "odds": 51}, {"id": "1404", "db": "student_club", "question": "Identify the category of expenses and their total value approved for 'October Meeting' event.", "hint": "total value refers to SUM(cost); 'October Meeting' is an event name;", "model": "GPT-4o", "sql": "select expense.expense_description, sum(expense.cost) as total_value from event inner join budget on event.event_id = budget.link_to_event inner join expense on budget.budget_id = expense.link_to_budget where event.event_name = 'October Meeting' and expense.approved = 'true' group by expense.expense_description", "first": {"names": ["expense_description", "total_value"], "rows": [["Pizza", 51.81], ["Posters", 54.25], ["Water, chips, cookies", 69.33]], "total": 3}, "notes": [], "first_right": false, "key": {"names": ["category", "total_approved_value"], "rows": [["Advertisement", 54.25], ["Food", 121.14]], "total": 2}, "second_sql": "SELECT budget.category, SUM(expense.cost) AS total_value FROM expense JOIN budget ON expense.link_to_budget = budget.budget_id JOIN event ON budget.link_to_event = event.event_id WHERE event.event_name = 'October Meeting' AND expense.approved = 'true' GROUP BY budget.category;", "second": {"names": ["category", "total_value"], "rows": [["Advertisement", 54.25], ["Food", 121.14]], "total": 2}, "same": false, "second_right": true, "why": ["Your query shows expense.expense_description, the other shows budget.category.", "Your query groups by expense.expense_description, the other groups by budget.category."], "odds": 51}, {"id": "1247", "db": "thrombosis_prediction", "question": "How many male patients had a lab result with a normal level of white blood cells, but abnormal fibrinogen level?", "hint": "male patients refers to Sex = 'M'; normal level of white blood cells refers to WBC > 3.5 and WBC <9.0; abnormal fibrinogen level refers to FG < = 150 or FG > = 450; Don't compute repetitive ones.", "model": "CodeS 7B", "sql": "SELECT count(patient.id) FROM patient INNER JOIN laboratory ON patient.id = laboratory.id WHERE laboratory.wbc BETWEEN 3.5 AND 9.0 AND (laboratory.fg <= 150 OR laboratory.fg >= 450) AND patient.sex = 'M'", "first": {"names": ["count(patient.id)"], "rows": [[16]], "total": 1}, "notes": ["The join repeats rows of patient. COUNT gives 16, but 6 if each row of patient is used once."], "first_right": false, "key": {"names": ["COUNT(DISTINCT T1.ID)"], "rows": [[6]], "total": 1}, "second_sql": "SELECT COUNT(DISTINCT Patient.ID) FROM Patient JOIN Laboratory ON Patient.ID = Laboratory.ID WHERE Patient.SEX = 'M' AND Laboratory.WBC BETWEEN 3.5 AND 9.0 AND (Laboratory.FG <= 150 OR Laboratory.FG >= 450);", "second": {"names": ["COUNT(DISTINCT Patient.ID)"], "rows": [[6]], "total": 1}, "same": false, "second_right": true, "why": ["Your query calculates COUNT(patient.id), the other calculates COUNT(DISTINCT patient.id)."], "odds": 16}, {"id": "480", "db": "card_games", "question": "What is the Italian flavor text of the card \"Ancestor's Chosen\"?", "hint": "Italian refers to language = 'Italian'; flavor text refers to flavorText; \"Ancestor''s Chosen\" refers to name = 'Ancestor''s Chosen'", "model": "GPT-4o", "sql": "select flavorText from foreign_data where language = 'Italian' and name = 'Ancestor''s Chosen'", "first": {"names": ["flavorText"], "rows": [], "total": 0}, "notes": ["The query returned no rows. A filter value may not exist in the data."], "first_right": false, "key": {"names": ["flavorText"], "rows": [["\"La volontà di tutti, eseguita per mano mia.\""], ["Sancito da generazioni di forza."]], "total": 2}, "second_sql": "SELECT foreign_data.flavorText FROM cards JOIN foreign_data ON cards.uuid = foreign_data.uuid WHERE cards.name = 'Ancestor''s Chosen' AND foreign_data.language = 'Italian';", "second": {"names": ["flavorText"], "rows": [["\"La volontà di tutti, eseguita per mano mia.\""], ["Sancito da generazioni di forza."]], "total": 2}, "same": false, "second_right": true, "why": ["Your query filters on foreign_data.name = 'Ancestor''s Chosen', the other filters on cards.name = 'Ancestor''s Chosen'.", "Only the other query reads from cards."], "odds": 16}, {"id": "1136", "db": "european_football_2", "question": "How many players had the highest potential score for crossing that preferred to use their left foots while attacking?", "hint": "highest potential score for crossing refers to MAX(crossing); preferred to use their left foots while attacking refers to preferred_foot = 'left'", "model": "GPT-4o", "sql": "select count(*) from Player_Attributes where preferred_foot = 'left' and crossing = (select max(crossing) from Player_Attributes)", "first": {"names": ["count(*)"], "rows": [[3]], "total": 1}, "notes": [], "first_right": false, "key": {"names": ["COUNT(DISTINCT t1.player_api_id)"], "rows": [[2]], "total": 1}, "second_sql": "SELECT COUNT(*) FROM Player_Attributes WHERE crossing = (SELECT MAX(crossing) FROM Player_Attributes) AND preferred_foot = 'left';", "second": {"names": ["COUNT(*)"], "rows": [[3]], "total": 1}, "same": true, "second_right": false, "why": [], "odds": 88}];
+const LABELS = {424: "A share of cards", 1404: "A meeting's costs", 1247: "A patient count", 480: "A card's text", 1136: "One it misses"};
+const BARS = [["No check", 37.4], ["Second model", 21.7], ["Second model and data checks", 12.5], ["Three models and data checks", 6.3]];
+const box = document.getElementById("case");
+let now = 0, opened = false, choice = "";
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function answer(r) {
+  if (!r.total) return el("p", "No rows", "big");
+  if (r.rows.length === 1 && r.rows[0].length === 1) return el("p", String(r.rows[0][0]) + (r.unit || ""), "big");
+  const t = el("table"), head = el("tr");
+  r.names.forEach(n => head.append(el("th", n.replaceAll("_", " "))));
+  if (r.names.length > 1) t.append(head);
+  r.rows.forEach(row => {
+    const line = el("tr");
+    row.forEach(v => line.append(el("td", String(v))));
+    t.append(line);
+  });
+  return t;
+}
+
+function side(title, r, sql) {
+  const d = el("div", undefined, "side"), more = el("details");
+  more.append(el("summary", "Show the query"), el("code", sql));
+  d.append(el("h3", title), answer(r), more);
+  return d;
+}
+
+function button(text, main, run) {
+  const b = el("button", text, main ? "act main" : "act");
+  b.type = "button";
+  b.onclick = run;
+  return b;
+}
+
+function verdict(c) {
+  const n = el("div", undefined, "note");
+  c.notes.forEach(x => n.append(el("p", x)));
+  c.why.forEach(x => n.append(el("p", x.replace("Your query", "The first query").replace("Only your query", "Only the first query").replaceAll("the other query", "the second query").replaceAll("the other", "the second"))));
+  if (c.same) n.append(el("p", c.notes.length ? "Both models gave the same answer." : "Both models gave the same answer, so there is no warning."));
+  if (!choice && !c.same) n.append(el("p", "The two answers differ. Pick the one that fits the question."));
+  if (choice || c.same) {
+    const right = c.key.rows.length === 1 && c.key.rows[0].length === 1 ? String(c.key.rows[0][0]) + (c.key.unit || "") : "";
+    if (c.same) n.append(el("p", `The expected answer is ${right}. Both counted yearly records of players instead of players.`));
+    else n.append(el("p", (choice === "second" ? "That one matches the expected answer" : "The second model has the expected answer") + (right ? `, ${right}.` : ".")));
+  }
+  n.append(el("p", `In tests, ${c.odds} of 100 first answers in this situation were right.`, "small"));
+  return n;
+}
+
+function show() {
+  const c = CASES[now], ask = el("div", undefined, "ask"), pair = el("div", undefined, "pair");
+  ask.append(el("h2", c.question));
+  if (c.hint) ask.append(el("p", `Hint given to the models: ${c.hint.replaceAll("''", "'").replace(/[;\s]+$/, "")}`));
+  const first = side(`${c.model} answered`, c.first, c.sql);
+  pair.append(first);
+  if (opened) {
+    const second = side("The second model answered", c.second, c.second_sql);
+    pair.append(second);
+    if (!c.same && !choice) {
+      first.append(button("I meant this", false, () => { choice = "first"; show(); }));
+      second.append(button("I meant this", false, () => { choice = "second"; show(); }));
+    }
+  } else {
+    const wait = el("div", undefined, "side"), row = el("div", undefined, "row");
+    wait.append(el("h3", "The query ran without errors"));
+    row.append(button("Take a second look", true, () => { opened = true; show(); box.querySelector("summary").focus({preventScroll: true}); }));
+    wait.append(row);
+    pair.append(wait);
+  }
+  box.replaceChildren(ask, pair);
+  if (opened) box.append(verdict(c));
+}
+
+CASES.forEach((c, i) => {
+  const b = el("button", LABELS[c.id]);
+  b.type = "button";
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => {
+    now = i; opened = false; choice = "";
+    document.querySelectorAll("#picks button").forEach((x, j) => x.setAttribute("aria-pressed", i === j));
+    show();
+  };
+  document.getElementById("picks").append(b);
+});
+BARS.forEach(([name, v]) => {
+  const row = el("div", undefined, "bar"), track = el("div", undefined, "track"), fill = el("div", undefined, "fill");
+  fill.style.width = `${v * 1.9}%`;
+  track.append(fill, el("b", `${v}%`));
+  row.append(el("span", name), track);
+  document.getElementById("bars").append(row);
+});
+show();
+</script>
+</body>
+</html>

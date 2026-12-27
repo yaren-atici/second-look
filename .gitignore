@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+*.db
+*.sqlite
+.second-look/
+.env.*
+*.sqlite3
+*.csv
+*.tsv
+*.xlsx
+*.xlsm
+*.pem
+*.key

@@ -1,0 +1,76 @@
+# Second Look
+
+A second opinion for SQL that a language model wrote.
+
+When a model writes a bad query, you usually don't get an error. You get a number, and it looks fine. In the test below, more than a third of the queries that ran without errors gave a wrong answer.
+
+Second Look takes your question and the query you already have. It asks a second model, running on your own computer, to answer the same question without showing it the first query. Then it runs both, compares the results and tells you if they agree. If they don't, it shows both answers and asks which one you meant.
+
+## What it does
+
+- Finds the tables, columns and notes that fit the question, and shows where each one came from. It can read dbt yml files and plain markdown glossaries.
+- Looks for words from the question inside the data, so "Gdynia" leads to `customers.city`.
+- Gives the second model one chance to fix its query if it fails or one of the data checks finds a problem.
+- Runs data checks on the first query: empty answers, whole number division, ties cut off by LIMIT, missing values sorted first, joins that count the same row twice, counting rows when the question asks about people or things, joins that drop rows for no reason, codes from the question that the query never uses, dates that also hold a time, a different year than the question, numbers and dates saved as text (where 99 counts as bigger than 227), filter values that never appear in the data, a LIMIT after a total, and column names that do not exist, conditions that compare nothing, a LIMIT nobody asked for, many rows when the question asks for one number, date functions on text that is not a date, and a named row that ends up in its own answer (who has the same score as Ada, and Ada is in the list). When a filter value is missing from the column, it shows the closest one or says which other column has it.
+- Says how the queries differ in plain words, for example "Only the other query filters on orders.status = 'paid'". This comes from comparing the two queries, a model does not write it.
+- Shows how often answers like this one were right in my tests, from 94 of 100 when three models agree to 4 of 100 when nobody agrees and a check complains.
+- Can ask up to three models when the number matters.
+- Points at the answer that is most likely right. Every model has a vote, answers with a warning lose points, and one model reads the question again and says yes or no to each query.
+- Remembers which answer you picked and uses it for similar questions.
+- Reads SQLite, CSV and Excel files and PostgreSQL databases. Numbers written for people, like 6,186 or $4,000 or N/A, become real numbers, dates like 31/12/2024 or May 2, 1950 become 2024-12-31 and 1950-05-02, a total row at the bottom is left out, and the page lists what was changed. When a date can mean two days, like 03/04/2024, it stays as it is and the page says so.
+- Works as a page in your browser, from the terminal, and as an MCP server that other tools can call.
+
+## Does it help
+
+I tested it on questions from the BIRD benchmark, which has 11 real databases. The queries below were written by GPT-4 and published by other researchers. None of these questions were used to write the checks that were there at that time.
+
+| 846 GPT-4 queries | Wrong answers that get through | Stops to ask |
+|---|---|---|
+| No check | 37.4% | 0% |
+| Second model | 21.7% | 34% |
+| Second model and data checks | 12.5% | 43% |
+| Three other models and data checks | 6.3% | 57% |
+
+So when three other models agree and no check complains, the answer was right 94% of the time. That is the careful mode, and you choose how many models look at a query. When all three agree with each other but not with you, the first answer was right in only 19% of the cases, so the tool says that yours is probably wrong.
+
+I repeated the test with a newer system, RSL-SQL with GPT-4o, on 496 questions where [other researchers corrected the answers](https://github.com/uiuc-kang-lab/text_to_sql_benchmarks). 31.2% of its queries were wrong. After a second system and the data checks 6.7% got through, and with three systems 2.0%. I looked at the mistakes in this set to write some of the newer checks, so these two numbers are a bit optimistic.
+
+The next test asks the tool itself. In [NL2SQL-BUGs](https://github.com/HKUSTDial/NL2SQL-Bugs-Benchmark) people marked queries as right or wrong. I picked 300 of them at random that the models on my laptop had never seen. With one model 84.7% of the decisions were right. It noticed 137 of the 146 wrong queries, and it also stopped at 37 of the 154 right ones. When it said a query was fine, it was right 93% of the time. The paper reports 76.8% for GPT-4o, but on the whole set, so the two numbers are not from the same questions.
+
+Newer models make fewer mistakes, and the mistakes are harder to see. I took the [published answers](https://github.com/ashishsinha1602/schemagate) of one of the strongest models of 2026 to the same 496 corrected questions. 89 of them were wrong. The data checks alone, without any model, noticed 37 of these and stopped at 7 of the 407 right ones. I wrote two of the checks after reading some of its mistakes, before that it was 34. The whole first look, with the small model reading the query too, noticed 58 of the 89 and stopped at 41 of the 407 right ones.
+
+The page answers in two steps. The first look runs the data checks and lets the model read the query once, which takes about 3 seconds. If it finds a problem, the answer is ready, because on 800 queries the second step never changed that. Otherwise a second query is written and compared. This way it takes about 10 seconds on average instead of 21, with the same decisions. In the terminal `--quick` stops after the first look. That is 84% right on the same queries instead of 86%, but it lets twice as many wrong queries through.
+
+For reading files I used 2,108 tables from Wikipedia. The first version read some cells wrong in 270 of them, now it is 2. I also saved the same tables in old Windows encodings, and 98% of them come back without a wrong letter.
+
+Then I took 200 questions that people asked about these tables, with files I had not opened before. The second model alone answered 111 of them right, and 122 after it got one chance to fix its query. I fixed the problems I saw there, and now it is about 130, but that number is not a clean test any more. With the fixed version the first look noticed 54 of the 75 wrong queries it was given and stopped at 21 of the 125 right ones.
+
+Questions do not have to be in English. [TURSpider](https://github.com/alibugra/TURSpider) has Turkish questions, tables and column names. In the bigger databases the word search found all the needed tables for 73% of the questions, because Turkish words change their endings, and now it finds them for 93%. On 120 of these questions the second model was right in 88. I also ran the checks on 9,599 queries from that set, which were written by people. Among the warnings were real mistakes, like a year that is different from the question and salaries counted five times.
+
+Finding the right columns also helps the second model itself. On 150 questions, a 7B model on my laptop went from 47% right with only the table names to 55% right with the search results added.
+
+Search by meaning, with an embedding model, can be added with `--embed`. On 498 questions the search then found all the needed columns for 75% of the questions instead of 73%. It made no difference when the question already explained its terms.
+
+While testing the double counting check I also found questions where the benchmark's own answer counts the same patient many times.
+
+## Limits
+
+- Models can make the same mistake. With one extra model about one in eight answers that pass is still wrong, with three about one in sixteen.
+- It asks a lot. It fits a number that goes into a report better than a quick look.
+- An answer of zero always gets a warning, even when zero is right.
+- The table above was measured on SQLite. On PostgreSQL I ran a smaller test with the same databases and five older models. With three other models, 90 to 94% of the answers that passed were right.
+- The benchmark queries come from older models, so the numbers will be different for newer ones.
+
+## Safety
+
+The database is opened read only, and anything that is not a SELECT is refused. Queries are stopped after 10 seconds. PostgreSQL superusers are refused, a password is never accepted inside the address, and system tables stay closed.
+
+The browser page answers only to this computer and needs a key that changes every time it starts. A file you pick there is copied to a temporary folder, and the copy is deleted when you stop the program with Ctrl+C.
+
+The model has to run on the same computer, so the data does not leave it and there is nothing to pay for. The only thing saved is your own choices, in a small file in your home folder.
+
+The MCP server needs more care, because the program that calls it usually sends what it gets to its own model online. So it leaves out the rows, and it hides values that were not already in the question or the query. Table and column names are still visible. If you want to share the rows too, set `SECOND_LOOK_SHOW_ROWS` to 1.
+
+## Data
+
+Benchmark questions and databases: [BIRD](https://bird-bench.github.io/), CC BY-SA 4.0. The examples in `docs` come from it. The Wikipedia tables are from [WikiTableQuestions](https://github.com/ppasupat/WikiTableQuestions), CC BY-SA 4.0.
