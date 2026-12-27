@@ -6,7 +6,7 @@
 
 Second Look catches most of these mistakes before the number ends up in your report.
 
-<img src="docs/demo.gif" width="420" alt="A query about Slovakian gas stations forgets the country. It is caught in 2.6 seconds, then the right answer, 35.7% and not 25%, is shown next to it">
+<img src="docs/demo.gif" alt="A query about Slovakian gas stations forgets the country. It is caught in 2.6 seconds, then the right answer, 35.7% and not 25%, is shown next to it. The same check runs in the terminal and as an MCP server">
 
 | Results | |
 |---|---|
