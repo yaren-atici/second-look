@@ -1,10 +1,22 @@
 # Second Look
 
-A second opinion for SQL that a language model wrote.
+**AI writes SQL in seconds. When it gets it wrong, you don't see an error, you see a number that looks fine.**
 
-When a model writes a bad query, you usually don't get an error. You get a number, and it looks fine. In the test below, more than a third of the queries that ran without errors gave a wrong answer.
+Second Look catches most of these mistakes before the number ends up in your report.
 
-Second Look takes your question and the query you already have. It asks a second model, running on your own computer, to answer the same question without showing it the first query. Then it runs both, compares the results and tells you if they agree. If they don't, it shows both answers and asks which one you meant.
+| Results | |
+|---|---|
+| Wrong queries it caught | **94%** (137 of 146) |
+| Right when it says a query is fine | **93%** |
+| GPT-4 answers that were right | **63%** without it, **94%** when three other models agree |
+| Time for the first look | about **3 seconds** on my laptop |
+| Price | free, it runs on your own computer |
+
+It is careful on purpose, so it also stops at about one in four right queries and asks you to look again. All the tests are explained below.
+
+## How it works
+
+You give it your question and the query you already have. First it checks the query against the real data, and a small model on your computer reads it once. If something looks wrong, it tells you what. If not, a model writes its own query for the same question without seeing yours, and Second Look compares the two results. If they don't match, it shows both and asks which one you meant.
 
 ## What it does
 
@@ -24,14 +36,14 @@ Second Look takes your question and the query you already have. It asks a second
 
 I tested it on questions from the BIRD benchmark, which has 11 real databases. The queries below were written by GPT-4 and published by other researchers. None of these questions were used to write the checks that were there at that time.
 
-| 846 GPT-4 queries | Wrong answers that get through | Stops to ask |
+| 846 GPT-4 queries | Right, when the tool lets it pass | Stops to ask |
 |---|---|---|
-| No check | 37.4% | 0% |
-| Second model | 21.7% | 34% |
-| Second model and data checks | 12.5% | 43% |
-| Three other models and data checks | 6.3% | 57% |
+| No check | 62.6% | 0% |
+| Second model | 78.3% | 34% |
+| Second model and data checks | 87.5% | 43% |
+| Three other models and data checks | 93.7% | 57% |
 
-So when three other models agree and no check complains, the answer was right 94% of the time. That is the careful mode, and you choose how many models look at a query. When all three agree with each other but not with you, the first answer was right in only 19% of the cases, so the tool says that yours is probably wrong.
+So an answer that passes with three other models was right 94% of the time, up from 63% without any check. That is the careful mode, and you choose how many models look at a query. When all three agree with each other but not with you, the first answer was right in only 19% of the cases, so the tool says that yours is probably wrong.
 
 I repeated the test with a newer system, RSL-SQL with GPT-4o, on 496 questions where [other researchers corrected the answers](https://github.com/uiuc-kang-lab/text_to_sql_benchmarks). 31.2% of its queries were wrong. After a second system and the data checks 6.7% got through, and with three systems 2.0%. I looked at the mistakes in this set to write some of the newer checks, so these two numbers are a bit optimistic.
 
@@ -56,7 +68,7 @@ While testing the double counting check I also found questions where the benchma
 ## Limits
 
 - Models can make the same mistake. With one extra model about one in eight answers that pass is still wrong, with three about one in sixteen.
-- It asks a lot. It fits a number that goes into a report better than a quick look.
+- It also stops at some right queries. That is fine for a number that goes into a report, but it can be too much for a quick look.
 - An answer of zero always gets a warning, even when zero is right.
 - The table above was measured on SQLite. On PostgreSQL I ran a smaller test with the same databases and five older models. With three other models, 90 to 94% of the answers that passed were right.
 - The benchmark queries come from older models, so the numbers will be different for newer ones.
