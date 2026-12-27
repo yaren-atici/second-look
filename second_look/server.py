@@ -28,6 +28,10 @@ NEXT = {
 ALONE = "The checks found nothing wrong, but no second query could confirm it. Say so if the number is important."
 
 
+def short(result):
+    return [[v if v is None or isinstance(v, (int, float)) else str(v)[:200] for v in row] for row in result.rows[:5]]
+
+
 @app.tool()
 def check_sql(question: str, sql: str, quick: bool = False) -> dict:
     """Get a second opinion on a SQL query before trusting its answer. Read only. quick takes a few seconds, but it misses more mistakes."""
@@ -47,19 +51,25 @@ def check_sql(question: str, sql: str, quick: bool = False) -> dict:
         r = first_look(question, sql, db, finder, models) if quick else look(question, sql, db, finder, models, memory)
     except (OSError, ModelError, RuntimeError, ValueError, sqlite3.Error) as e:
         return {"verdict": "error", "reason": str(e)}
+    except (LookupError, TypeError, ArithmeticError, AttributeError) as e:
+        return {"verdict": "error", "reason": f"something went wrong with this question ({type(e).__name__}), try to write it another way"}
     finally:
         if memory:
             memory.close()
     show = os.environ.get("SECOND_LOOK_SHOW_ROWS") == "1"
-    safe = str if show else lambda text: hide_values(text, f"{question} {sql}")
-    others = [{"model": o.model, "same": o.same, "sql": safe(o.sql), "error": safe(o.result.error), "differences": [safe(w) for w in o.why], "judge_says_right": o.judged,
-               **({"rows": [list(x) for x in o.result.rows[:5]]} if show else {})} for o in r.opinions]
+    names = {n.lower() for c in db.columns for n in (c.table, c.name)}
+    seen = {str(v) for some in (*finder.seen.values(), *finder.examples.values()) for v in some}
+    seen |= {str(v) for got in (r.result, *(o.result for o in r.opinions)) for row in got.rows[:20] for v in row}
+    safe = str if show else lambda text: hide_values(text, f"{question} {sql}", names, seen)
+    safe_sql = str if show else lambda text: hide_values(text, f"{question} {sql}", names)
+    others = [{"model": o.model, "same": o.same, "sql": safe_sql(o.sql), "error": safe(o.result.error), "differences": [safe(w) for w in o.why], "judge_says_right": o.judged,
+               **({"rows": short(o.result)} if show else {})} for o in r.opinions]
     likely = None if r.likely is None else ([sql] + [o.sql for o in different_answers(r.opinions)])[r.likely]
     answer = {"verdict": r.verdict, "reason": safe(r.reason) if r.verdict == "broken" else r.reason, "next_step": ALONE if r.verdict == "fine" and not quick else NEXT[r.verdict],
-              "right_out_of_100_in_tests": r.odds or None, "judge_says_right": r.judged, "most_likely_sql": likely and safe(likely),
+              "right_out_of_100_in_tests": r.odds or None, "judge_says_right": r.judged, "most_likely_sql": likely and safe_sql(likely),
               "warnings": [safe(w) for w in [*r.findings.values(), *r.doubts]], "others": others, "based_on": [safe(str(x)) for x in r.sources[:12]]}
     if show:
-        answer["rows"] = [list(x) for x in r.result.rows[:5]]
+        answer["rows"] = short(r.result)
     else:
         answer["left_out"] = "Rows and values from the data are left out, so they stay on this computer."
     return answer

@@ -75,15 +75,18 @@ class Database:
             con.execute("SELECT count(*) FROM sqlite_master").fetchone()
         except sqlite3.DatabaseError as e:
             con.close()
-            raise ValueError("this file is not a SQLite database") from e
+            raise ValueError("another program is using this database, close it and try again" if "locked" in str(e) else "this file is not a SQLite database") from e
         try:
             tables = [r[0] for r in con.execute(
                 "SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY rowid")]
             columns, links = [], []
             for table in tables:
-                keys = con.execute(f"PRAGMA foreign_key_list({quote(table)})").fetchall()
+                try:
+                    keys = con.execute(f"PRAGMA foreign_key_list({quote(table)})").fetchall()
+                    info = con.execute(f"PRAGMA table_info({quote(table)})").fetchall()
+                except sqlite3.Error:
+                    continue
                 linked = {k[3] for k in keys}
-                info = con.execute(f"PRAGMA table_info({quote(table)})").fetchall()
                 for c in info:
                     columns.append(Column(table, c[1], c[2] or "", bool(c[5]) or c[1] in linked, bool(c[5])))
                 links += [(table, k[3], k[2], k[4]) for k in keys]

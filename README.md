@@ -18,6 +18,40 @@ It is careful on purpose, so it also stops at about one in four right queries an
 
 You give it your question and the query you already have. First it checks the query against the real data, and a small model on your computer reads it once. If something looks wrong, it tells you what. If not, a model writes its own query for the same question without seeing yours, and Second Look compares the two results. If they don't match, it shows both and asks which one you meant.
 
+## Architecture
+
+It is a RAG pipeline with two model roles, a judge and a writer, and plain Python checks around them. Both roles run on a local model through Ollama.
+
+```mermaid
+flowchart TD
+    Q["Question and SQL"] --> C["Data checks on the real database"]
+    C -->|problem found| W["Warning with the reason"]
+    C -->|nothing found| J["Judge: a model reads the query"]
+    J -->|does not fit| W
+    J -->|fits| G["Writer: a model writes its own query"]
+    G --> X["Run both read only, compare the results"]
+    X -->|same| A["They agree"]
+    X -->|different| K["Show both and ask"]
+
+    subgraph RAG["Retrieval (RAG)"]
+        S[("Schema, values, dbt notes, glossary")] --> R["Search: BM25, optional embeddings"]
+    end
+    M[("Answers you confirmed before")] --> G
+    R --> J
+    R --> G
+```
+
+| Part | How it works | Code |
+|---|---|---|
+| Retrieval | BM25 over tables, columns and notes, a lookup of words from the question in the data, and embeddings if you want them | `search.py`, `notes.py` |
+| Memory | answers you confirmed before are added to the prompt for similar questions | `memory.py` |
+| Judge and writer | prompts, one retry when the query fails, votes when there is more than one model | `review.py`, `model.py` |
+| Data checks | 23 rules on the parsed query, tested by running small changes of it | `checks.py` |
+| Comparison | compares the results and not the SQL text, then explains the difference | `compare.py`, `explain.py` |
+| Ways to use it | browser page, terminal, MCP server | `web.py`, `cli.py`, `server.py` |
+
+The writer never sees your query, so it can not copy its mistake.
+
 ## What it does
 
 - Finds the tables, columns and notes that fit the question, and shows where each one came from. It can read dbt yml files and plain markdown glossaries.
@@ -77,7 +111,7 @@ While testing the double counting check I also found questions where the benchma
 
 The database is opened read only, and anything that is not a SELECT is refused. Queries are stopped after 10 seconds. PostgreSQL superusers are refused, a password is never accepted inside the address, and system tables stay closed.
 
-The browser page answers only to this computer and needs a key that changes every time it starts. A file you pick there is copied to a temporary folder, and the copy is deleted when you stop the program with Ctrl+C.
+The browser page answers only to this computer and needs a key that changes every time it starts. A file you pick there is copied to a temporary folder, and the copy is deleted when you stop the program with Ctrl+C. If you just close the window, the copy can stay, and it is deleted at a start after three days.
 
 The model has to run on the same computer, so the data does not leave it and there is nothing to pay for. The only thing saved is your own choices, in a small file in your home folder.
 

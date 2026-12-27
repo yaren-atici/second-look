@@ -1,6 +1,8 @@
+import sqlite3
+
 import pytest
 
-from second_look.database import Database
+from second_look.database import Database, open_database
 
 BAD = [
     "DELETE FROM orders",
@@ -52,3 +54,19 @@ def test_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         Database(tmp_path / "nope.db")
     assert not (tmp_path / "nope.db").exists()
+
+
+def test_one_broken_view_does_not_close_the_whole_database(tmp_path):
+    with sqlite3.connect(tmp_path / "old.db") as con:
+        con.executescript("CREATE TABLE a (id INTEGER); CREATE TABLE b (id INTEGER); CREATE VIEW v AS SELECT * FROM b; DROP TABLE b")
+    db = open_database(tmp_path / "old.db")
+    assert [c.table for c in db.columns] == ["a"]
+
+
+def test_a_locked_database_says_so(tmp_path):
+    con = sqlite3.connect(tmp_path / "busy.db", isolation_level=None)
+    con.execute("CREATE TABLE a (id INTEGER)")
+    con.execute("BEGIN EXCLUSIVE")
+    with pytest.raises(ValueError, match="another program"):
+        open_database(tmp_path / "busy.db")
+    con.close()

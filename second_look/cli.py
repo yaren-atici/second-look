@@ -75,6 +75,9 @@ def main(argv=None):
     except (OSError, ModelError, RuntimeError, ValueError, sqlite3.Error) as e:
         print(e, file=sys.stderr)
         return 2
+    except (LookupError, TypeError, ArithmeticError, AttributeError) as e:
+        print(f"something went wrong with this question ({type(e).__name__}), try to write it another way", file=sys.stderr)
+        return 2
     finally:
         if memory:
             memory.close()

@@ -37,3 +37,22 @@ def test_an_error_does_not_show_a_value(ask):
 def test_it_only_reads(ask):
     assert ask("Delete all orders", "DELETE FROM orders")["verdict"] == "broken"
     assert ask("How many orders?", "SELECT COUNT(*) FROM orders")["verdict"] != "broken"
+
+
+def test_a_model_that_repeats_values_does_not_leak_them(ask, monkeypatch):
+    monkeypatch.setenv("SECOND_LOOK_MODELS", "flash-sqlite-4b")
+    monkeypatch.setattr(Ollama, "write_new", lambda self, prompt: "- The returned city Gdynia is not what the question asks for here\nNo")
+    answer = ask("Which place sold most?", "SELECT city FROM orders ORDER BY total DESC LIMIT 1")
+    assert answer["verdict"] == "ask" and answer["warnings"]
+    assert "gdynia" not in str(answer).lower()
+
+
+def test_names_with_quotes_stay_in_the_query():
+    names = {"full name", "big table"}
+    assert server.hide_values('SELECT "Full Name" FROM "Big Table" WHERE x = \'Ann\'', "", names) == 'SELECT "Full Name" FROM "Big Table" WHERE x = \'hidden\''
+
+
+def test_rows_can_be_shared_when_the_user_wants_it(ask, monkeypatch):
+    monkeypatch.setenv("SECOND_LOOK_SHOW_ROWS", "1")
+    answer = ask("What is the highest total?", "SELECT MAX(total), x'00ff' FROM orders")
+    assert answer["rows"][0][0] == 7308 and isinstance(answer["rows"][0][1], str)

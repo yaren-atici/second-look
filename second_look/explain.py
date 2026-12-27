@@ -4,8 +4,11 @@ import logging
 import sqlglot
 from sqlglot import exp
 
+from .search import STOP
+
 logging.getLogger("sqlglot").setLevel(logging.ERROR)
 FLIP = {exp.GT: exp.LT, exp.LT: exp.GT, exp.GTE: exp.LTE, exp.LTE: exp.GTE}
+NUMBER = re.compile(r"-?[\d.,]+")
 TESTS = (exp.EQ, exp.NEQ, exp.GT, exp.GTE, exp.LT, exp.LTE, exp.Like, exp.ILike, exp.In, exp.Between, exp.Is)
 
 
@@ -117,7 +120,14 @@ def differences(yours, other, db, limit=4):
     return out[:limit]
 
 
-def hide_values(text, known):
-    seen = known.lower()
-    text = re.sub(r"'(?:[^']|'')*'|\"[^\"]*\"", lambda m: m[0] if m[0][1:-1].lower() in seen else f"{m[0][0]}hidden{m[0][0]}", text or "")
+def hide_values(text, known, names=(), seen=()):
+    def keep(value):
+        value = value.strip("%").lower()
+        return not value or value in names or re.search(rf"(?<!\w){re.escape(value)}(?!\w)", known.lower())
+
+    text = re.sub(r"'(?:[^']|'')*'|\"[^\"]*\"", lambda m: m[0] if keep(m[0][1:-1]) else f"{m[0][0]}hidden{m[0][0]}", text or "")
+    parts = {w for v in seen for w in re.findall(r"[^\W\d_]{3,}", v) if w[0].isupper() and w.lower() not in STOP}
+    hide = sorted((v for v in {*seen, *parts} if len(v) > 1 and not NUMBER.fullmatch(v) and not keep(v)), key=len, reverse=True)
+    if hide:
+        text = re.sub(rf"(?<!\w)(?:{'|'.join(map(re.escape, hide))})(?!\w)", "hidden", text, flags=re.I)
     return re.sub(r"(?<![\w.])-?\d[\d.,]*\d(?!\w)|(?<![\w.])-?\d(?![\w])", lambda m: m[0] if re.search(rf"(?<![\d.]){re.escape(m[0])}(?![\d])", known) else "hidden", text)

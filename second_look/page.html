@@ -207,8 +207,9 @@ $("file").onchange = async () => {
   if (!f) return;
   $("where").textContent = `Reading ${f.name}`;
   try {
-    showState(await send("/open?name=" + encodeURIComponent(f.name), f));
+    const state = await send("/open?name=" + encodeURIComponent(f.name), f);
     $("answer").replaceChildren();
+    showState(state);
   } catch (e) { say(e.message); showState(await send("/state")); }
   $("file").value = "";
 };

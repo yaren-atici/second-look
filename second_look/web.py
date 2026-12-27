@@ -2,10 +2,12 @@ import argparse
 import json
 import re
 import secrets
+import shutil
 import sqlite3
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,7 +21,9 @@ from .review import different_answers, first_look, other_queries, review
 from .search import Finder
 
 MAX_FILE, MAX_TEXT = 500_000_000, 100_000
-KINDS = {".db", ".sqlite", ".sqlite3", ".csv", ".tsv", ".xlsx", ".xlsm"}
+SQLITE = {".db", ".sqlite", ".sqlite3"}
+KINDS = SQLITE | {".csv", ".tsv", ".xlsx", ".xlsm"}
+NOT_ALL = "If another program is using this database now, close it and pick the file again. Its newest rows may be missing here."
 PAGE = Path(__file__).with_name("page.html")
 
 
@@ -35,7 +39,7 @@ class Desk:
         self.token, self.lock, self.early = secrets.token_urlsafe(24), threading.Lock(), False
         self.folder = tempfile.TemporaryDirectory(prefix="second-look-")
         self.db = self.finder = None
-        self.title, self.last = "", ("", [])
+        self.title, self.last, self.warning = "", ("", []), ""
 
     def use(self, target, title):
         db = open_database(target)
@@ -57,6 +61,8 @@ class Desk:
                 out.write(part)
                 size -= len(part)
         self.use(place, Path(name).name)
+        with open(place, "rb") as f:
+            self.warning = NOT_ALL if kind in SQLITE and f.read(20)[18:] == b"\2\2" else ""
         self.db.name = f"picked file {Path(name).name}"
 
     def state(self):
@@ -67,7 +73,7 @@ class Desk:
         if len(changes) > 30:
             changes = changes[:30] + [f"and {len(changes) - 30} more columns"]
         return {"title": self.title, "changes": changes, "tables": tables, "models": [m.name for m in self.models],
-                "help": next(filter(None, (m.missing() for m in self.models)), "")}
+                "help": next(filter(None, (m.missing() for m in self.models)), "") or self.warning}
 
     def check(self, question, sql, quick=False):
         if quick:
@@ -104,6 +110,15 @@ class Desk:
         finally:
             memory.close()
         return {"saved": True}
+
+
+def clear_old(days=3):
+    for old in Path(tempfile.gettempdir()).glob("second-look-*"):
+        try:
+            if old.is_dir() and not old.is_symlink() and time.time() - old.stat().st_mtime > days * 86400:
+                shutil.rmtree(old, ignore_errors=True)
+        except OSError:
+            continue
 
 
 def make_handler(desk):
@@ -211,12 +226,13 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--no-browser", action="store_true")
     a = p.parse_args(argv)
+    clear_old()
     try:
         desk = Desk(list(dict.fromkeys(a.model or [usual_model(a.database)]))[:3], a.embed, a.notes, a.memory)
         if a.database:
             desk.use(a.database, a.database.split("?")[0].rsplit("/", 1)[-1] if "://" in a.database else Path(a.database).name)
         server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(desk))
-    except (OSError, ModelError, RuntimeError, ValueError) as e:
+    except (OSError, ModelError, RuntimeError, ValueError, OverflowError, sqlite3.Error) as e:
         print(e, file=sys.stderr)
         return 2
     threading.Thread(target=desk.models[0].warm, daemon=True).start()

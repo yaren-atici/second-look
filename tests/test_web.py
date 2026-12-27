@@ -1,10 +1,13 @@
 import http.client
 import json
+import os
+import sqlite3
 import threading
 from http.server import ThreadingHTTPServer
 
 import pytest
 
+from second_look import web
 from second_look.web import Desk, make_handler
 
 
@@ -134,3 +137,24 @@ def test_quick_look_comes_without_a_second_query(site):
     status, data = call("POST", "/quick", {"question": "How many customers?", "sql": "SELECT count(*) FROM customers"})
     data = json.loads(data)
     assert status == 200 and data["verdict"] == "unsure" and data["others"] == [] and desk.models[0].prompts == []
+
+
+def test_warns_when_new_rows_may_be_missing(site, tmp_path):
+    desk, call, _ = site
+    con = sqlite3.connect(tmp_path / "live.db")
+    con.execute("PRAGMA journal_mode = wal")
+    con.execute("CREATE TABLE a (id INTEGER)")
+    con.commit()
+    con.close()
+    assert "newest rows" in json.loads(call("POST", "/open?name=live.db", (tmp_path / "live.db").read_bytes())[1])["help"]
+    assert "newest rows" not in json.loads(call("POST", "/open?name=a.csv", b"a,b\n1,2\n3,4\n")[1])["help"]
+
+
+def test_only_old_copies_are_deleted(tmp_path, monkeypatch):
+    monkeypatch.setattr(web.tempfile, "gettempdir", lambda: str(tmp_path))
+    for name in ("second-look-old", "second-look-new", "something-else"):
+        (tmp_path / name).mkdir()
+    for name in ("second-look-old", "something-else"):
+        os.utime(tmp_path / name, (1, 1))
+    web.clear_old()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["second-look-new", "something-else"]

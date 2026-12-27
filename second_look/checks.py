@@ -187,7 +187,7 @@ def check_repeats(db, tree, result, question=""):
                 if alone and counts_other_table(db, tree, tables, alias, value, question):
                     continue
                 real = tables[alias].name
-                where = f" for {', '.join(str(p)[:40] for p in place)}" if place else ""
+                where = f" for {', '.join(repr(str(p)[:40]) for p in place)}" if place else ""
                 return f"The join repeats rows of {real}. {name}{where} gives {value:.10g}, but {other:.10g} if each row of {real} is used once."
 
 
@@ -608,7 +608,7 @@ def run_checks(db, sql, result, question=""):
         return {}
     try:
         tree = sqlglot.parse_one(sql, dialect=db.dialect)
-    except sqlglot.errors.SqlglotError:
+    except (sqlglot.errors.SqlglotError, RecursionError):
         tree = None
     found, start, db = {}, time.monotonic(), copy.copy(db)
     for name, check in CHECKS.items():
@@ -619,7 +619,7 @@ def run_checks(db, sql, result, question=""):
             continue
         try:
             note = check(db, tree, result, question) if name in NEED_QUESTION else check(db, tree, result)
-        except (sqlglot.errors.SqlglotError, AttributeError, KeyError, RecursionError):
+        except (sqlglot.errors.SqlglotError, AttributeError, LookupError, TypeError, ValueError, ArithmeticError, RecursionError):
             note = None
         if note:
             found[name] = note
