@@ -254,7 +254,7 @@ def check_dates(db, tree, result):
 
 
 def check_mentioned(db, tree, result, question):
-    names = {c.table.lower() for c in db.columns} | {c.name.lower() for c in db.columns} | {re.split(r'[/ ]', db.name)[-1].lower().split('.')[0]}
+    names = {c.table.lower() for c in db.columns} | {c.name.lower() for c in db.columns} | {re.split(r'[/\\ ]', db.name)[-1].lower().split('.')[0]}
     codes = re.findall(r"\b(?=\w*[A-Za-z])(?=\w*\d)\w{4,}\b", question)
     query = text(db, tree).lower()
     for code in codes:

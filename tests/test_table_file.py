@@ -1,6 +1,7 @@
 import pytest
 
 from second_look.database import open_database
+from second_look.table_file import csv_to_sqlite
 
 
 def write(tmp_path, text, name="sales.csv", encoding="utf-8"):
@@ -32,8 +33,10 @@ def test_repeated_and_missing_names(tmp_path):
 
 
 def test_strange_table_name(tmp_path):
-    db = write(tmp_path, "a\n1\n", name='x"); DROP TABLE y; --.csv')
-    assert db.columns[0].table == "x_drop_table_y_"[:-1]
+    db = write(tmp_path, "a\n1\n", name="x'); DROP TABLE y; --.csv")
+    assert db.columns[0].table == "x_drop_table_y"
+    csv_to_sqlite(tmp_path / "x'); DROP TABLE y; --.csv", tmp_path / "new.db", 'x"); DROP TABLE y; --')
+    assert open_database(tmp_path / "new.db").columns[0].table == "x_drop_table_y"
 
 
 def test_empty_file(tmp_path):

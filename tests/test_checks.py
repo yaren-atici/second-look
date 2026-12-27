@@ -393,3 +393,10 @@ MONTHLY = [
 def test_another_month_than_the_question(tmp_path, question, sql, warns):
     db = messy(tmp_path)
     assert ("months" in run_checks(db, sql, db.run(sql), question)) == warns
+
+
+@pytest.mark.parametrize("path", ["/home/me/shop2024.db", "C:\\data\\shop2024.db", "picked file shop2024.db"])
+def test_the_name_of_the_file_is_not_a_missing_code(shop, path):
+    shop.name = path
+    sql = "SELECT count(*) FROM customers"
+    assert "mentioned" not in run_checks(shop, sql, shop.run(sql), "How many customers are in shop2024?")
